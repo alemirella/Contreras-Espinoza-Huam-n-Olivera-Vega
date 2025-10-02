@@ -12,13 +12,19 @@ class HistoricalRecord extends Model
     protected $fillable = [
         'user_id',
         'date',
-        'demand_count',
+        'clima',
+        'afluencia_turistica',
+        'num_reservas',
+        'porcentaje_ocupacion',
+        'dia_festivo',
         'meta',
     ];
 
     protected $casts = [
         'meta' => 'array',
         'date' => 'date',
+        'porcentaje_ocupacion' => 'float',
+        'dia_festivo' => 'boolean',
     ];
 
     /**

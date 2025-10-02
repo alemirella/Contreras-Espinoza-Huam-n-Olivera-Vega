@@ -1,89 +1,149 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="min-h-screen bg-[#f5f2f1] flex items-center justify-center px-4 py-8">
-    <div class="w-full max-w-3xl bg-white shadow-2xl rounded-2xl overflow-hidden border border-[#c9c5c4]">
+<div class="w-full px-12 py-12">
+    <div class="bg-white shadow-2xl rounded-2xl overflow-hidden border border-[#c9c5c4]">
+
         {{-- Header --}}
-        <div class="bg-gradient-to-r from-[#7a86a1] to-[#5c677f] text-white text-center py-5">
-            <h2 class="text-2xl font-bold flex items-center justify-center gap-2">
-                📌 Registro de Datos Históricos Turísticos
+        <div class="bg-gradient-to-r from-[#7a86a1] to-[#5c677f] text-white text-center py-6">
+            <h2 class="text-3xl font-bold flex items-center justify-center gap-2">
+                📊 Registro de Datos Históricos Turísticos
             </h2>
         </div>
 
-        <div class="p-8 space-y-6">
-            {{-- Mensaje de éxito --}}
+        {{-- Mensajes --}}
+        <div class="p-8">
             @if(session('success'))
-                <div class="flex items-center justify-between bg-green-100 border border-green-300 text-green-800 px-4 py-3 rounded-lg text-sm animate-fadeIn">
+                <div class="mb-6 flex items-center justify-between bg-[#e8f7ec] border border-[#b2dfdb] text-[#2e7d32] px-6 py-4 rounded-lg shadow">
                     <span>✅ {{ session('success') }}</span>
-                    <button type="button" class="text-green-700 hover:text-green-900" onclick="this.parentElement.remove()">
+                    <button type="button" class="text-[#2e7d32] hover:text-[#1b5e20] text-lg font-bold" onclick="this.parentElement.remove()">
                         ✖
                     </button>
                 </div>
             @endif
 
-            {{-- Errores de validación --}}
             @if ($errors->any())
-                <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded">
-                    <ul class="list-disc pl-5 text-sm">
+                <div class="mb-6 bg-[#fef2f2] border border-[#f5c2c7] text-[#b91c1c] px-6 py-4 rounded-lg shadow">
+                    <ul class="list-disc pl-5 space-y-1 text-sm">
                         @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
+                            <li>⚠️ {{ $error }}</li>
                         @endforeach
                     </ul>
                 </div>
             @endif
-
-            {{-- Formulario --}}
-            <form action="{{ route('historical_records.store') }}" method="POST" class="space-y-6">
-                @csrf
-
-                {{-- Mostrar el hotel autenticado (solo lectura) --}}
-                <div>
-                    <label class="block text-[#7a86a1] font-semibold mb-2">
-                        🏨 Hotel Registrado
-                    </label>
-                    <input type="text" value="{{ Auth::user()->name }}" 
-                        class="w-full border-gray-300 rounded-lg shadow-sm bg-gray-100 text-gray-700 p-3" readonly>
-                    <p class="text-xs text-gray-500 mt-1">El registro se asociará automáticamente a este hotel.</p>
-                </div>
-
-                {{-- Fecha --}}
-                <div>
-                    <label for="date" class="block text-[#7a86a1] font-semibold mb-2">
-                        📅 Fecha del registro
-                    </label>
-                    <input type="date" id="date" name="date" value="{{ old('date') }}"
-                        class="w-full border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-[#7a86a1] focus:border-[#7a86a1] p-3" required>
-                </div>
-
-                {{-- Demanda --}}
-                <div>
-                    <label for="demand_count" class="block text-[#7a86a1] font-semibold mb-2">
-                        👥 Demanda Turística
-                    </label>
-                    <input type="number" id="demand_count" name="demand_count" placeholder="Ejemplo: 120" value="{{ old('demand_count') }}"
-                        class="w-full border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-[#e57373] focus:border-[#e57373] p-3" required>
-                </div>
-
-                {{-- Meta --}}
-                <div>
-                    <label for="meta" class="block text-[#7a86a1] font-semibold mb-2">
-                        📝 Notas / Meta (opcional)
-                    </label>
-                    <textarea id="meta" name="meta" rows="3" placeholder='{"notas":"temporada alta"}' class="w-full border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-[#c9c5c4] focus:border-[#c9c5c4] p-3">{{ old('meta') }}</textarea>
-                    <p class="text-xs text-gray-500 mt-1">Puedes dejar texto libre o un JSON pequeño (ej. {"evento":"feria"}).</p>
-                </div>
-
-                {{-- Botones --}}
-                <div class="flex justify-between items-center">
-                    <a href="{{ route('dashboard') }}" class="bg-[#c9c5c4] hover:bg-[#a6a1a0] text-white font-semibold py-3 px-6 rounded-lg shadow-md transition">
-                        ⬅ Volver al Dashboard
-                    </a>
-                    <button type="submit" class="bg-[#e57373] hover:bg-[#ef5350] text-white font-semibold py-3 px-6 rounded-lg shadow-md transition">
-                        💾 Guardar Registro
-                    </button>
-                </div>
-            </form>
         </div>
+
+        {{-- Contenedor horizontal --}}
+        <div class="flex flex-col lg:flex-row gap-10 px-12 pb-12">
+
+            {{-- FORMULARIO MANUAL --}}
+            <div class="lg:w-1/2 bg-[#f5f2f1] rounded-xl p-8 shadow-md border border-[#c9c5c4]">
+                <h3 class="text-2xl font-semibold text-[#5c677f] mb-8">📝 Registro Manual</h3>
+
+                <form action="{{ route('historical_records.store') }}" method="POST" class="grid grid-cols-2 gap-6">
+                    @csrf
+
+                    {{-- Fecha --}}
+                    <div>
+                        <label class="block font-semibold text-[#5c677f] mb-1">📅 Fecha</label>
+                        <span class="text-sm text-gray-500 mb-2 block">Selecciona la fecha del registro</span>
+                        <input type="date" name="date" value="{{ old('date') }}" placeholder="Ej: 2025-10-01" required
+                            class="w-full rounded-lg border border-[#c9c5c4] p-3 bg-white shadow-sm focus:ring-2 focus:ring-[#7a86a1]">
+                    </div>
+
+                    {{-- Clima --}}
+                    <div>
+                        <label class="block font-semibold text-[#5c677f] mb-1">⛅ Clima</label>
+                        <span class="text-sm text-gray-500 mb-2 block">Indica el clima del día</span>
+                        <select name="clima" required
+                            class="w-full rounded-lg border border-[#c9c5c4] p-3 bg-white shadow-sm focus:ring-2 focus:ring-[#7a86a1]">
+                            <option value="">-- Seleccionar --</option>
+                            <option value="1" {{ old('clima')==1 ? 'selected':'' }}>Soleado</option>
+                            <option value="2" {{ old('clima')==2 ? 'selected':'' }}>Nublado</option>
+                            <option value="3" {{ old('clima')==3 ? 'selected':'' }}>Lluvioso</option>
+                            <option value="4" {{ old('clima')==4 ? 'selected':'' }}>Caluroso</option>
+                        </select>
+                    </div>
+
+                    {{-- Afluencia Turística --}}
+                    <div>
+                        <label class="block font-semibold text-[#5c677f] mb-1">👥 Afluencia Turística</label>
+                        <span class="text-sm text-gray-500 mb-2 block">Número aproximado de visitantes ese día</span>
+                        <input type="number" name="afluencia_turistica" value="{{ old('afluencia_turistica') }}" min="0" required
+                            placeholder="Ej: 150" class="w-full rounded-lg border border-[#c9c5c4] p-3 bg-white shadow-sm focus:ring-2 focus:ring-[#7a86a1]">
+                    </div>
+
+                    {{-- Número de Reservas --}}
+                    <div>
+                        <label class="block font-semibold text-[#5c677f] mb-1">🏨 N° de Reservas</label>
+                        <span class="text-sm text-gray-500 mb-2 block">Cantidad de reservas realizadas ese día</span>
+                        <input type="number" name="num_reservas" value="{{ old('num_reservas') }}" min="0" required
+                            placeholder="Ej: 35" class="w-full rounded-lg border border-[#c9c5c4] p-3 bg-white shadow-sm focus:ring-2 focus:ring-[#7a86a1]">
+                    </div>
+
+                    {{-- Porcentaje Ocupación --}}
+                    <div>
+                        <label class="block font-semibold text-[#5c677f] mb-1">% Ocupación</label>
+                        <span class="text-sm text-gray-500 mb-2 block">Porcentaje de ocupación del lugar (0-100%)</span>
+                        <input type="number" step="0.01" name="porcentaje_ocupacion" value="{{ old('porcentaje_ocupacion') }}" min="0" max="100" required
+                            placeholder="Ej: 75.5" class="w-full rounded-lg border border-[#c9c5c4] p-3 bg-white shadow-sm focus:ring-2 focus:ring-[#7a86a1]">
+                    </div>
+
+                    {{-- Día Festivo --}}
+                    <div>
+                        <label class="block font-semibold text-[#5c677f] mb-1">🎉 Día Festivo</label>
+                        <span class="text-sm text-gray-500 mb-2 block">Indica si el día es festivo o no</span>
+                        <select name="dia_festivo" required
+                            class="w-full rounded-lg border border-[#c9c5c4] p-3 bg-white shadow-sm focus:ring-2 focus:ring-[#7a86a1]">
+                            <option value="0" {{ old('dia_festivo')==0 ? 'selected':'' }}>No festivo</option>
+                            <option value="1" {{ old('dia_festivo')==1 ? 'selected':'' }}>Festivo</option>
+                        </select>
+                    </div>
+
+                    
+
+                    <div class="col-span-2 flex justify-end">
+                        <button type="submit" class="bg-[#e57373] hover:bg-[#ef5350] text-white px-8 py-3 rounded-lg shadow-md transition">
+                            💾 Guardar Registro
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            {{-- FORMULARIO EXCEL --}}
+            <div class="lg:w-1/2 bg-[#f5f2f1] rounded-xl p-8 shadow-md border border-[#c9c5c4]">
+                <h3 class="text-2xl font-semibold text-[#5c677f] mb-8">📂 Registro Masivo desde Excel</h3>
+
+                <form action="{{ route('historical_records.import') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+                    @csrf
+                    <div>
+                        <label class="block font-semibold text-[#5c677f] mb-1">
+                            Selecciona archivo Excel (.xlsx / .xls / .csv)
+                        </label>
+                        <span class="text-sm text-gray-500 mb-2 block">Archivo con columnas: Fecha, Clima, Afluencia, Reservas, % Ocupación, Festivo</span>
+                        <input type="file" name="file" accept=".xlsx,.xls,.csv"
+                            class="w-full rounded-lg border border-[#c9c5c4] p-3 bg-white shadow-sm cursor-pointer focus:ring-2 focus:ring-[#7a86a1]">
+                        <p class="text-sm text-gray-600 mt-2 leading-relaxed">
+                            <strong>Formato esperado:</strong> A = Fecha (2025-10-01), B = Clima (Soleado), C = Afluencia (150), D = Reservas (35), E = % Ocupación (75), F = Festivo (0/1)
+                        </p>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="submit" class="bg-[#e57373] hover:bg-[#ef5350] text-white px-8 py-3 rounded-lg shadow-md transition">
+                            ⬆ Importar Registros
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {{-- Botón volver --}}
+        <div class="flex justify-start px-12 py-6 border-t border-[#c9c5c4] bg-[#f9f8f8]">
+            <a href="{{ route('dashboard') }}" class="bg-[#5c677f] hover:bg-[#7a86a1] text-white font-semibold py-3 px-6 rounded-lg shadow-md transition">
+                ⬅ Volver al Dashboard
+            </a>
+        </div>
+
     </div>
 </div>
 @endsection

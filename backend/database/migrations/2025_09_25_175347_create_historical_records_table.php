@@ -16,10 +16,16 @@ return new class extends Migration
                   ->constrained('users')
                   ->onDelete('cascade');
 
-            // Datos históricos
-            $table->date('date');
-            $table->integer('demand_count');   // número de turistas / ocupación
-            $table->json('meta')->nullable();  // info extra (eventos, clima, etc.)
+            // Campos solicitados
+            $table->date('date');                               // Fecha
+            $table->tinyInteger('clima');                       // 1=soleado,2=nublado,3=lluvioso,4=caluroso
+            $table->integer('afluencia_turistica');             // Número de visitantes
+            $table->integer('num_reservas');                    // Número de reservas
+            $table->decimal('porcentaje_ocupacion', 5, 2);      // %
+            $table->boolean('dia_festivo')->default(0);         // 1=festivo,0=no festivo
+
+            // Meta adicional opcional
+            $table->json('meta')->nullable();
 
             $table->timestamps();
         });
